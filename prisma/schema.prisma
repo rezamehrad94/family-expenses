@@ -1,0 +1,83 @@
+// Prisma schema — Family Expenses iOS 27
+// SQLite local database
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model FamilyMember {
+  id        Int      @id @default(autoincrement())
+  name      String
+  color     String   @default("#0A84FF")
+  emoji    String   @default("👤")
+  createdAt DateTime @default(now())
+  expenses  Expense[]
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String
+  icon      String   @default("💳")
+  color     String   @default("#0A84FF")
+  budget    Int?     @nullable
+  expenses  Expense[]
+  createdAt DateTime @default(now())
+}
+
+model Expense {
+  id          Int      @id @default(autoincrement())
+  amount      Int
+  note        String   @default("")
+  date        String   // ISO date (jalali stored as "1403/09/15")
+  gregDate    DateTime @default(now()) // for sorting/filtering
+  type        String   @default("expense") // expense | income
+  receipt     String?  @nullable // base64 image
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  memberId     Int
+  memberIdOpt  Int?
+  member      FamilyMember  @relation("ExpenseMember", fields: [memberId], references: [id])
+  memberOpt   FamilyMember? @relation("ExpenseMemberOpt", fields: [memberIdOpt], references: [id], onDelete: SetNull)
+
+  categoryId   Int
+  category     Category @relation(fields: [categoryId], references: [id])
+
+  installmentId Int?
+  installment   Installment? @relation(fields: [installmentId], references: [id], onDelete: SetNull)
+}
+
+model Installment {
+  id          Int      @id @default(autoincrement())
+  title       String
+  totalAmount Int
+  monthlyAmount Int
+  monthsCount Int
+  paidMonths  Int      @default(0)
+  startDate   String   // jalali
+  endDate     String?  @nullable
+  createdAt   DateTime @default(now())
+  expenses    Expense[]
+}
+
+model SavingGoal {
+  id          Int      @id @default(autoincrement())
+  title       String
+  targetAmount Int
+  currentAmount Int    @default(0)
+  deadline    String?  @nullable // jalali
+  emoji       String   @default("🎯")
+  color       String   @default("#30D158")
+  createdAt   DateTime @default(now())
+}
+
+model Setting {
+  id    Int    @id @default(autoincrement())
+  key   String @unique
+  value String
+}
