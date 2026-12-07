@@ -1,8 +1,5 @@
-// Google Apps Script — همگام‌سازی خرج‌های خانواده
-// 1) script.google.com ← New project ← این کد را بچسبان  2) KEY را عوض کن
-// 3) Deploy ← New deployment ← Web app ← Execute as: Me ← Who has access: Anyone ← Deploy
-// 4) آدرس /exec و همین KEY را در اپ، ⚙️ تنظیمات بگذار
-const KEY="یک-کلید-دلخواه-بنویس";
+// Change this key to your own secret (letters and numbers). Use the same key in the app.
+const KEY="reza-change-me-123";
 function _file(){const it=DriveApp.getFilesByName("family-expenses.json");return it.hasNext()?it.next():DriveApp.createFile("family-expenses.json","{}")}
 function _out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON)}
 function _merge(a,b){const r={cfg:a.cfg,cu:a.cu||0,goal:a.goal||0,gu:a.gu||0,kala:a.kala,ku:a.ku||0};
